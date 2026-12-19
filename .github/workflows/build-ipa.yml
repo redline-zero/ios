@@ -1,0 +1,104 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Xcode build configuration"
+        default: "KeeperRelease"
+jobs:
+  build:
+    runs-on: macos-26          # if this label is not available for you, try macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash            # -eo pipefail
+    env:
+      CONFIGURATION: ${{ github.event.inputs.configuration || 'KeeperRelease' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode / Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
+          ls /Applications | grep -i '^Xcode' || true
+
+      # The real GoogleService-Info.plist lives in the private tonkeeper/ios_keys repo.
+      # The "Firebase plist" build phase only needs a well-formed file to copy into the app.
+      - name: Placeholder Firebase config
+        run: |
+          d="Keeper/Resources/Firebase/Keeper"
+          mkdir -p "$d"
+          cat > "$d/GoogleService-Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>API_KEY</key><string>AIzaSyDummyDummyDummyDummyDummyDummyDum0</string>
+            <key>GCM_SENDER_ID</key><string>000000000000</string>
+            <key>PLIST_VERSION</key><string>1</string>
+            <key>BUNDLE_ID</key><string>com.example.keeper</string>
+            <key>PROJECT_ID</key><string>dummy-project</string>
+            <key>STORAGE_BUCKET</key><string>dummy-project.appspot.com</string>
+            <key>IS_ADS_ENABLED</key><false/>
+            <key>IS_ANALYTICS_ENABLED</key><false/>
+            <key>IS_APPINVITE_ENABLED</key><false/>
+            <key>IS_GCM_ENABLED</key><false/>
+            <key>IS_SIGNIN_ENABLED</key><false/>
+            <key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0123456789abcdef</string>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$d/GoogleService-Info.plist"
+
+      - name: Cache SwiftPM checkouts
+        uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('Keeper.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', '**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: Archive (unsigned)
+        env:
+          CLONED_SOURCE_PACKAGES_DIR: ${{ github.workspace }}/build/SourcePackages   # read by the Crashlytics build phase
+          XCODE_XCCONFIG_FILE: ${{ github.workspace }}/Configurations/PackageBuildSettings.xcconfig
+        run: |
+          mkdir -p build
+          xcodebuild archive \
+            -project Keeper.xcodeproj \
+            -scheme Keeper \
+            -configuration "$CONFIGURATION" \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Keeper.xcarchive \
+            -derivedDataPath build/DerivedData \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            -skipPackagePluginValidation -skipMacroValidation \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build/xcodebuild.log
+
+      - name: Errors summary
+        if: always()
+        run: grep -nE "error:|\*\* ARCHIVE|Resolve Package Graph|fatal:" build/xcodebuild.log | head -60 || true
+
+      - name: Package IPA
+        run: |
+          app=$(find build/Keeper.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -1)
+          echo "App: $app"
+          rm -rf build/ipa && mkdir -p build/ipa/Payload
+          cp -R "$app" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../Keeper-unsigned.ipa Payload)
+          ls -lh build/Keeper-unsigned.ipa
+          sh scripts/check_embedded_frameworks.sh "$app" || echo "::warning::unexpected embedded frameworks (see above)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keeper-unsigned-ipa
+          path: build/Keeper-unsigned.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log
