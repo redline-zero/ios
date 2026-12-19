@@ -1,5 +1,6 @@
 import Foundation
 import Darwin
+import MachO
 
 /// Anti-debug and environment checks. These raise the bar; they are bypassable
 /// by a determined attacker with code execution, so never treat them as the only defence.
