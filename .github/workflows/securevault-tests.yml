@@ -1,0 +1,18 @@
+name: SecureVaultCore tests
+on:
+  push:
+    paths: ["LocalPackages/SecureVaultCore/**", ".github/workflows/securevault-tests.yml"]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift test
+        working-directory: LocalPackages/SecureVaultCore
+        run: swift test 2>&1 | tee test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: securevault-test-log
+          path: LocalPackages/SecureVaultCore/test.log
