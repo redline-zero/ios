@@ -29,7 +29,7 @@ let package = Package(
         // graph as frameworks, and a framework links only what its own manifest declares — so
         // every dependency below has to be spelled out even where static linking used to
         // supply it for free.
-        .library(name: "KeeperCore", type: .dynamic, targets: ["KeeperCore", "KeeperCoreComponents", "KeeperCoreSensitive"]),
+        .library(name: "KeeperCore", type: .dynamic, targets: ["KeeperCore", "KeeperCoreComponents", "KeeperCoreSensitive", "SecureVaultCore"]),
     ],
     dependencies: [
         .package(path: "../TKBase"),
@@ -88,6 +88,16 @@ let package = Package(
                 .target(name: "KeeperCoreComponents"),
             ],
             path: "Sources/KeeperCoreSensitive",
+            swiftSettings: [
+                .treatAllWarnings(as: .error),
+            ]
+        ),
+        .target(
+            name: "SecureVaultCore",
+            dependencies: [
+                .product(name: "Sodium", package: "swift-sodium"),
+            ],
+            path: "Sources/SecureVaultCore",
             swiftSettings: [
                 .treatAllWarnings(as: .error),
             ]

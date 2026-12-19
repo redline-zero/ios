@@ -17,9 +17,7 @@ public final class SecureAssembly {
     public private(set) lazy var mnemonicAccess = createMnemonicAccess()
 
     private func createMnemonicAccess() -> MnemonicAccess {
-        let raw = MnemonicsRawDataRepository(
-            seedProvider: coreAssembly.seedProvider
-        )
+        let raw = VaultMnemonicsRepository.primary()
         return MnemonicAccess(
             mnemonicsRepository: MnemonicAccess.ModernRepository(
                 raw: raw,

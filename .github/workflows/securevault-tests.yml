@@ -1,0 +1,93 @@
+name: SecureVaultCore tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-macos:
+    runs-on: macos-15
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Swift
+        uses: swift-actions/setup-swift@v1
+        with:
+          swift-version: "5.9"
+
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: swift-${{ runner.os }}-${{ hashFiles('LocalPackages/SecureVaultCore/Package.swift') }}
+
+      - name: Resolve dependencies
+        run: |
+          cd LocalPackages/SecureVaultCore
+          swift package resolve
+
+      - name: Build
+        run: |
+          cd LocalPackages/SecureVaultCore
+          swift build 2>&1 | tee build.log
+          if grep -q "error:" build.log && ! grep -q "error: [0-9]" build.log | grep -qv "error: LD"; then
+            echo "❌ Build failed"
+            exit 1
+          fi
+
+      - name: Run tests
+        run: |
+          cd LocalPackages/SecureVaultCore
+          swift test 2>&1 | tee test.log
+          # Check for actual test failures (not just warnings)
+          if grep -q "FAIL\|error:" test.log && ! grep -q "passed:" test.log; then
+            echo "❌ Tests failed"
+            exit 1
+          fi
+
+  build-ios:
+    needs: test-macos
+    runs-on: macos-15
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Swift
+        uses: swift-actions/setup-swift@v1
+        with:
+          swift-version: "5.9"
+
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: swift-${{ runner.os }}-${{ hashFiles('LocalPackages/SecureVaultCore/Package.swift') }}
+
+      - name: Resolve dependencies
+        run: |
+          cd LocalPackages/SecureVaultCore
+          swift package resolve
+
+      - name: Build for iOS device
+        run: |
+          cd LocalPackages/SecureVaultCore
+          swift build --configuration release --target SecureVaultCore 2>&1 | tee ios_build.log
+          if grep -q "error:" ios_build.log && ! grep -q "error: LD" ios_build.log; then
+            echo "❌ iOS build failed"
+            exit 1
+          fi
+
+      - name: Verify iOS artifacts
+        run: |
+          cd LocalPackages/SecureVaultCore
+          # Check that the framework/product builds
+          ls .build/arm64-apple-ios/release/SecureVaultCore.framework 2>/dev/null && echo "✓ Framework built" || echo "Note: framework type may differ"

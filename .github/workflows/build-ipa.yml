@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 90
     defaults:
       run:
-        shell: bash            # -eo pipefail
+        shell: bash            # GitHub's default bash does not enable pipefail; set -eo pipefail is added per run block where needed
     env:
       CONFIGURATION: ${{ github.event.inputs.configuration || 'KeeperRelease' }}
     steps:
@@ -68,6 +68,7 @@ jobs:
           CLONED_SOURCE_PACKAGES_DIR: ${{ github.workspace }}/build/SourcePackages   # read by the Crashlytics build phase
           XCODE_XCCONFIG_FILE: ${{ github.workspace }}/Configurations/PackageBuildSettings.xcconfig
         run: |
+          set -eo pipefail
           mkdir -p build
           xcodebuild archive \
             -project Keeper.xcodeproj \

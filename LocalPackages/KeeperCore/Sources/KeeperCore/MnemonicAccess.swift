@@ -11,7 +11,7 @@ public struct MnemonicAccess {
     }
 
     public struct ModernRepository {
-        public let raw: MnemonicsRawDataRepository
+        public let raw: any MnemonicsRawDataStoring
         public let unlocked: (_ seed: String) throws -> DefaultMnemonicsRepositoryV2
     }
 

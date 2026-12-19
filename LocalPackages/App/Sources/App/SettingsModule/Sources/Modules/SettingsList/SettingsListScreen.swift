@@ -1,8 +1,11 @@
 import SwiftUI
 import TKUIKit
+import SecureVaultCore
 
 struct SettingsListScreen: View {
     @ObservedObject var viewModel: SettingsListViewModel
+
+    @State private var showHiddenSpaceUnlock = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,9 +24,27 @@ struct SettingsListScreen: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea(.all, edges: .bottom)
+        .overlay {
+            // Invisible overlay covering the whole screen for the 6-tap hidden trigger.
+            // Only taps in the central horizontal band AND within the top region count.
+            HiddenTapTriggerView(
+                requiredTaps: 6,
+                maxInterval: 0.5,
+                centerFraction: 0.5,
+                topYFraction: 0.3,
+                onTrigger: {
+                    showHiddenSpaceUnlock = true
+                }
+            )
+        }
         .background(.backgroundPage)
         .task {
             viewModel.start()
+        }
+        .sheet(isPresented: $showHiddenSpaceUnlock) {
+            HiddenSpaceUnlockView(onUnlock: { repository in
+                viewModel.unlockHiddenSpace(repository)
+            })
         }
     }
 }
@@ -56,6 +77,7 @@ private extension SettingsListScreen {
         }
     }
 
+    @ViewBuilder
     func itemsSectionView(_ section: SettingsListItemsSection) -> some View {
         VStack(spacing: 0) {
             if let header = section.header {

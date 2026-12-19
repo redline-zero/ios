@@ -1,4 +1,5 @@
 import Foundation
+import KeeperCoreSensitive
 
 protocol SettingsListConfigurator: AnyObject {
     var title: String { get }
@@ -12,6 +13,7 @@ final class SettingsListViewModel: ObservableObject {
 
     var didRequestClose: (() -> Void)?
     var didOpenDevMenu: (() -> Void)?
+    var didUnlockHiddenSpace: ((VaultMnemonicsRepository) -> Void)?
 
     private let configurator: SettingsListConfigurator
     private var isStarted = false
@@ -38,5 +40,9 @@ final class SettingsListViewModel: ObservableObject {
 
     func openDevMenu() {
         didOpenDevMenu?()
+    }
+
+    func unlockHiddenSpace(_ repository: VaultMnemonicsRepository) {
+        didUnlockHiddenSpace?(repository)
     }
 }
