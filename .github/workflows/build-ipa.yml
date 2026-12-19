@@ -17,6 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The public repo ships the Xcode project as project.xcproj; Xcode expects project.pbxproj.
+      - name: Restore project.pbxproj
+        run: |
+          d=Keeper.xcodeproj
+          ls -la "$d"
+          if [ ! -f "$d/project.pbxproj" ] && [ -f "$d/project.xcproj" ]; then
+            cp "$d/project.xcproj" "$d/project.pbxproj"
+          fi
+          ls -l "$d/project.pbxproj"
+          head -c 300 "$d/project.pbxproj"; echo
+
       - name: Xcode / Swift versions
         run: |
           xcodebuild -version
