@@ -16,7 +16,7 @@ struct PasscodeBiometryProvider: PasscodeInputBiometryProvider {
     }
 
     func getBiometryState() async -> TKUIKit.TKKeyboardView.Biometry {
-        guard securityStore.state.isBiometryEnable else {
+        guard !SecureVaultConfig.usesPassphrase, securityStore.state.isBiometryEnable else {
             return .none
         }
         switch biometryProvider.getBiometryState(policy: .deviceOwnerAuthenticationWithBiometrics) {

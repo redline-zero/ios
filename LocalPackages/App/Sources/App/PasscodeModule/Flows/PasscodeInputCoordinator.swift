@@ -157,6 +157,7 @@ private extension PasscodeInputCoordinator {
 
         passcodeModule.output.biometryProvider = { [weak self] in
             guard let self else { return .none }
+            if SecureVaultConfig.usesPassphrase { return .none }
 
             // Suppress biometry while locked out: matches the dimmed keypad in the design and prevents an
             // auto-prompt at presentation from bypassing an active lockout (TK-1472).

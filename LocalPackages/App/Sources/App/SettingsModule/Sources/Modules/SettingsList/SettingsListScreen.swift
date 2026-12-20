@@ -42,9 +42,7 @@ struct SettingsListScreen: View {
             viewModel.start()
         }
         .sheet(isPresented: $showHiddenSpaceUnlock) {
-            HiddenSpaceUnlockView(onUnlock: { repository in
-                viewModel.unlockHiddenSpace(repository)
-            })
+            HiddenSpaceUnlockView()
         }
     }
 }

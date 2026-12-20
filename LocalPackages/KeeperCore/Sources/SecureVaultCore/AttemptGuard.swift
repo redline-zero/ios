@@ -58,12 +58,14 @@ public final class InMemoryAttemptStore: AttemptStore {
 
 /// Device-only Keychain item. Counts failures of ANY slot, so it reveals nothing about the hidden one.
 public final class KeychainAttemptStore: AttemptStore {
-    private let query: [String: Any] = [
-        kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "svc.attempts",
-        kSecAttrAccount as String: "a1"
-    ]
-    public init() {}
+    private let query: [String: Any]
+    public init(account: String = "a1") {
+        query = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "svc.attempts",
+            kSecAttrAccount as String: account
+        ]
+    }
     public func load() -> AttemptState {
         var q = query; q[kSecReturnData as String] = true
         var item: CFTypeRef?

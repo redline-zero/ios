@@ -29,10 +29,19 @@ private extension PasscodeView {
             make.left.right.equalTo(self).inset(16)
         }
 
-        topContainer.snp.makeConstraints { make in
-            make.top.equalTo(safeAreaLayoutGuide)
-            make.left.right.equalTo(self)
-            make.bottom.equalTo(keyboardView.snp.top)
+        if SecureVaultConfig.usesPassphrase {
+            // Passphrase mode: no digit keypad; the system keyboard is used instead.
+            keyboardView.isHidden = true
+            topContainer.snp.makeConstraints { make in
+                make.top.equalTo(safeAreaLayoutGuide)
+                make.left.right.bottom.equalTo(self)
+            }
+        } else {
+            topContainer.snp.makeConstraints { make in
+                make.top.equalTo(safeAreaLayoutGuide)
+                make.left.right.equalTo(self)
+                make.bottom.equalTo(keyboardView.snp.top)
+            }
         }
     }
 }

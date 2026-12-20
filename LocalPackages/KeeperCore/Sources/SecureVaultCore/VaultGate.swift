@@ -3,12 +3,17 @@ import Foundation
 /// The single entry point the app should use to unlock a slot:
 /// rate limiting, progressive delay and crypto-shredding are applied uniformly to every slot.
 public final class VaultGate {
+    /// What the failure limit destroys: the whole file, or only the slot that was being attacked.
+    public enum ShredScope { case container, slot }
+
     private let container: VaultContainer
     private let attempts: AttemptGuard
+    private let shredScope: ShredScope
 
-    public init(container: VaultContainer, attempts: AttemptGuard) {
+    public init(container: VaultContainer, attempts: AttemptGuard, shredScope: ShredScope = .container) {
         self.container = container
         self.attempts = attempts
+        self.shredScope = shredScope
     }
 
     /// Returns the decrypted payload in a locked, wipeable buffer. Caller must `wipe()` it when done.
@@ -22,7 +27,10 @@ public final class VaultGate {
         } catch VaultError.authenticationFailed {
             switch attempts.recordFailure() {
             case .shred:
-                try? container.shred()
+                switch shredScope {
+                case .container: try? container.shred()
+                case .slot: try? container.shred(slot: slot)
+                }
                 throw VaultError.shredded
             case .retry:
                 throw VaultError.authenticationFailed

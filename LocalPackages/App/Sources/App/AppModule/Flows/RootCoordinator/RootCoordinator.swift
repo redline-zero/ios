@@ -85,6 +85,7 @@ final class RootCoordinator: RouterCoordinator<ViewControllerRouter> {
     }
 
     override func start(deeplink: CoordinatorDeeplink? = nil) {
+        AppSecurityShield.start()
         ScreenRenderTracker.shared.launchMark(.rootStart)
         // Push setup kicks off an async registration that can reach the device session, so the
         // device-change handler has to be wired first.

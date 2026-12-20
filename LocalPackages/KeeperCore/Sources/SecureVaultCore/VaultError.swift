@@ -11,4 +11,5 @@ public enum VaultError: Error, Equatable {
     case keychain(Int32)
     case lockedOut(until: Date)
     case shredded
+    case weakPassphrase
 }

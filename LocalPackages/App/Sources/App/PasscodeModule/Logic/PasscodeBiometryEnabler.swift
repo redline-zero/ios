@@ -18,7 +18,7 @@ struct PasscodeBiometryEnabler {
     /// The caller turns the biometry setting on once the first wallet is added: the settings
     /// live in the wallets' `KeeperInfo`, so an earlier write is dropped.
     func offerBiometry(passcode: String) async -> Bool {
-        guard biometryProvider.isAvailable else { return false }
+        guard !SecureVaultConfig.usesPassphrase, biometryProvider.isAvailable else { return false }
 
         do {
             try await mnemonicAccess.setBiometryProtectedPasscode(passcode)

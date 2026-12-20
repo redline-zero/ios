@@ -66,13 +66,13 @@ final class SettingsListSecurityConfigurator: SettingsListConfigurator {
     }
 
     private func createState() -> SettingsListState {
-        SettingsListState(
-            sections: [
-                createBiometrySection(),
-                createLockscreenSection(),
-                createChangePasscodeSection(),
-            ]
-        )
+        var sections: [SettingsListSection] = []
+        if !SecureVaultConfig.usesPassphrase {
+            sections.append(createBiometrySection())
+        }
+        sections.append(createLockscreenSection())
+        sections.append(createChangePasscodeSection())
+        return SettingsListState(sections: sections)
     }
 
     private func createBiometrySection() -> SettingsListSection {

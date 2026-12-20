@@ -87,6 +87,14 @@ public final class VaultContainer {
         try binding.destroy()
     }
 
+    /// Overwrite one slot with noise; the other slot is left untouched.
+    public func shred(slot: Slot) throws {
+        lock.lock(); defer { lock.unlock() }
+        var file = try load()
+        file.replaceSubrange(slot.offset..<(slot.offset + Self.slotSize), with: try SecureRandom.bytes(Self.slotSize))
+        try persist(file)
+    }
+
     // MARK: - File handling
 
     private func load() throws -> Data {

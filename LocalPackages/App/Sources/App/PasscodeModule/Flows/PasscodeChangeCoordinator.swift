@@ -113,7 +113,8 @@ private extension PasscodeChangeCoordinator {
 
     func openCreatePasscode(oldPasscode: String) {
         let passcodeInput = PasscodeInputAssembly.module(
-            title: TKLocales.Passcode.create
+            title: TKLocales.Passcode.create,
+            minLength: SecureVaultConfig.usesPassphrase ? SecureVaultConfig.minPassphraseLength : 0
         )
 
         passcodeInput.output.validateInput = { _ in
