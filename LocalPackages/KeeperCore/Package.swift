@@ -86,6 +86,7 @@ let package = Package(
                 .product(name: "TKBase", package: "TKBase"),
                 .product(name: "Sodium", package: "swift-sodium"),
                 .target(name: "KeeperCoreComponents"),
+                .target(name: "SecureVaultCore"),
             ],
             path: "Sources/KeeperCoreSensitive",
             swiftSettings: [
