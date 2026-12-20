@@ -9,7 +9,7 @@ import SecureVaultCore
 /// (Argon2id + HMAC-SHA512 over a Secure Enclave device secret), and every
 /// unlock goes through `VaultGate`, which applies progressive delay and
 /// crypto-shreds the container after the configured number of failures.
-final public class VaultMnemonicsRepository {
+final public class VaultMnemonicsRepository : MnemonicsRawDataStoring {
     private static let committedFlagKey = "vault.mnemonics.committed"
 
     private let container: VaultContainer
