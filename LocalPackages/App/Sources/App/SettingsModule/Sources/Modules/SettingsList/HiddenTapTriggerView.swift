@@ -1,5 +1,6 @@
 import SwiftUI
 import SecureVaultCore
+import UIKit
 
 /// Invisible overlay that detects 6 consecutive taps in the central top band (the Settings title)
 /// within a max interval of 0.5 s between taps.

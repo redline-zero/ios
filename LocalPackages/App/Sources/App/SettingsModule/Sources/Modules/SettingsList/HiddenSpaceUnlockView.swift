@@ -1,6 +1,7 @@
 import SwiftUI
 import KeeperCoreSensitive
 import SecureVaultCore
+import TKUIKit
 
 /// Minimal modal presented on the hidden-tap trigger. Prompts for a master password
 /// to unlock the hidden slot. No hints, no indicators of hidden-section existence,
