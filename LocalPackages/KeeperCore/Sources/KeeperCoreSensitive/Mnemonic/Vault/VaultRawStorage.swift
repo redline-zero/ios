@@ -35,7 +35,7 @@ final class VaultRawStorage: RawMnemonicsDataRepositoryV2 {
         _ mnemonic: RawMnemonicsData,
         id: CoreMnemonicIdentifier
     ) throws(MnemonicsRepositoryV2Failure) {
-        var mutation: (inout [CoreMnemonicIdentifier: RawMnemonicsData]) throws(MnemonicsRepositoryV2Failure) -> Void = { dict in
+        let mutation: (inout [CoreMnemonicIdentifier: RawMnemonicsData]) throws(MnemonicsRepositoryV2Failure) -> Void = { dict in
             guard dict[id] == nil else { throw MnemonicsRepositoryV2Failure.duplicate }
             dict[id] = mnemonic
         }
@@ -67,7 +67,7 @@ final class VaultRawStorage: RawMnemonicsDataRepositoryV2 {
     func delete(
         id: CoreMnemonicIdentifier
     ) throws(MnemonicsRepositoryV2Failure) {
-        var mutation: (inout [CoreMnemonicIdentifier: RawMnemonicsData]) throws(MnemonicsRepositoryV2Failure) -> Void = { dict in
+        let mutation: (inout [CoreMnemonicIdentifier: RawMnemonicsData]) throws(MnemonicsRepositoryV2Failure) -> Void = { dict in
             guard dict.removeValue(forKey: id) != nil else { throw MnemonicsRepositoryV2Failure.notFound }
         }
         try modify(mutation)
