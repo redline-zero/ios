@@ -1,3 +1,5 @@
+﻿import FirebaseCore
+import FirebaseCore
 import FirebaseRemoteConfig
 import TKFeatureFlags
 import TKLogging
@@ -92,6 +94,7 @@ extension TKFirebaseRemoteConfigProvider {
 private extension TKFirebaseRemoteConfigProvider {
     @concurrent
     func performLoad() async {
+        guard FirebaseApp.app() != nil else { return }
         let remoteConfig = RemoteConfig.remoteConfig()
         let settings = RemoteConfigSettings()
         settings.minimumFetchInterval = 600
