@@ -1,5 +1,4 @@
 ﻿import FirebaseCore
-import FirebaseCore
 import FirebaseRemoteConfig
 import TKFeatureFlags
 import TKLogging
